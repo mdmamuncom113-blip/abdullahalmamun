@@ -1,0 +1,47 @@
+media:
+  input: assets
+  output: /assets
+
+content:
+  - name: site
+    label: Website Profile
+    type: file
+    path: data/site.json
+    format: json
+    fields:
+      - name: name
+        label: Your name
+        type: string
+      - name: subtitle
+        label: Subtitle
+        type: string
+      - name: about
+        label: About you
+        type: text
+      - name: profile_image
+        label: Profile photo
+        type: image
+      - name: location
+        label: Contact location
+        type: string
+      - name: facebook
+        label: Facebook URL
+        type: string
+      - name: whatsapp
+        label: WhatsApp URL
+        type: string
+      - name: instagram
+        label: Instagram URL
+        type: string
+      - name: tiktok
+        label: TikTok URL
+        type: string
+      - name: telegram
+        label: Telegram URL
+        type: string
+      - name: imo
+        label: imo URL
+        type: string
+      - name: x
+        label: X URL
+        type: string
