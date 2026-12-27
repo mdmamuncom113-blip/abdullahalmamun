@@ -63,7 +63,7 @@
         setText('site-subtitle', site.subtitle);
         setText('site-about', site.about);
         setText('site-location', site.location);
-        if (typeof site.profile_image === 'string') document.getElementById('profile-image').src = site.profile_image.replace(/^\\//, '');
+        if (typeof site.profile_image === 'string') document.getElementById('profile-image').src = site.profile_image.startsWith('/') ? site.profile_image.slice(1) : site.profile_image;
         ['facebook','whatsapp','instagram','tiktok','telegram','imo','x'].forEach((key) => {
           const link = document.getElementById('link-' + key);
           if (link && typeof site[key] === 'string') link.href = site[key];
