@@ -10,5 +10,13 @@
   "tiktok": "https://www.tiktok.com/@abdullah.al.mamun.113?_r=1&_t=ZS-9CVxJeQTWhp",
   "telegram": "https://t.me/Abdullahalmamun01925205036",
   "imo": "https://s.imoim.net/quL572",
-  "x": "https://x.com/Mamun0192520603"
+  "x": "https://x.com/Mamun0192520603",
+  "payments": {
+    "bkash": "01925206036",
+    "nagad": "01925206036",
+    "rocket": "01925206036",
+    "brac_bank": "1071871370002",
+    "binance_pay_id": "1274572977",
+    "usdt_bep20": "0x7528b31d363b42e39828f57b636ff19c7136321f"
+  }
 }
