@@ -21,6 +21,9 @@ content:
       - name: profile_image
         label: Profile photo
         type: image
+      - name: cover_image
+        label: Cover photo URL
+        type: string
       - name: location
         label: Contact location
         type: string
