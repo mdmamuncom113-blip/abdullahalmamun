@@ -17,6 +17,7 @@
     .wrap{width:min(100%,760px);margin:auto}.hero{text-align:center;padding:38px 16px 25px}.avatar{width:150px;height:150px;margin:auto;border:4px solid #ef4444;border-radius:50%;overflow:hidden;background:#f7f9fc;box-shadow:0 0 28px #ef444455}.avatar img{width:100%;height:100%;display:block;object-fit:contain;object-position:center center}
     h1{font-size:clamp(30px,6vw,44px);line-height:1.15;margin:20px 0 9px;letter-spacing:-.7px}.subtitle{margin:0;color:var(--muted);font-size:15px}.tag{display:inline-block;margin-top:18px;padding:8px 14px;border:1px solid #42617e;border-radius:99px;color:#c8f7ff;font-size:11px;font-weight:700;letter-spacing:1.6px}
     .panel{margin:15px 0;padding:24px;border:1px solid #ffffff18;border-radius:20px;background:linear-gradient(145deg,#14243aee,#0e1a2bed);box-shadow:0 14px 38px #0002}h2{font-size:18px;margin:0 0 12px}.about{margin:0;color:#d2dceb;line-height:1.8}.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.links a{min-height:54px;padding:14px 16px;display:flex;align-items:center;justify-content:center;border:1px solid #ffffff1b;border-radius:13px;background:#1b304a;color:#f6fbff;text-decoration:none;font-weight:700;transition:transform .18s,border-color .18s,background .18s}.links a:hover,.links a:focus-visible{transform:translateY(-2px);background:#164b66;border-color:var(--accent);outline:none}.contact{text-align:center;color:var(--muted);line-height:1.7}.contact p{margin:5px 0}.footer{text-align:center;color:#8294aa;font-size:12px;padding:22px 8px 8px}
+    .payment-list{display:grid;gap:10px}.payment-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px;border:1px solid #ffffff1b;border-radius:13px;background:#1b304a}.payment-label{font-weight:700}.payment-value{display:block;margin-top:5px;color:var(--muted);font-size:14px;overflow-wrap:anywhere}.copy-btn{flex:0 0 auto;border:1px solid #64d9ed66;border-radius:9px;padding:9px 13px;background:#123d52;color:#e8fbff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.copy-btn:hover,.copy-btn:focus-visible{background:#16536b;outline:2px solid var(--accent);outline-offset:2px}
     @media(max-width:480px){body{padding:12px 13px}.hero{padding:28px 8px 20px}.avatar{width:132px;height:132px}.panel{padding:19px}.links{grid-template-columns:1fr;gap:10px}}
   </style>
 </head>
@@ -44,6 +45,17 @@
         <a id="link-x" href="#" target="_blank" rel="noopener noreferrer">X (Twitter)</a>
       </nav>
     </section>
+    <section class="panel" aria-labelledby="payment-title">
+      <h2 id="payment-title">Payment Methods</h2>
+      <div class="payment-list" aria-label="Public payment details">
+        <div class="payment-item"><div><span class="payment-label">bKash</span><span class="payment-value" id="payment-bkash"></span></div><button class="copy-btn" type="button" data-copy="payment-bkash">Copy</button></div>
+        <div class="payment-item"><div><span class="payment-label">Nagad</span><span class="payment-value" id="payment-nagad"></span></div><button class="copy-btn" type="button" data-copy="payment-nagad">Copy</button></div>
+        <div class="payment-item"><div><span class="payment-label">Rocket</span><span class="payment-value" id="payment-rocket"></span></div><button class="copy-btn" type="button" data-copy="payment-rocket">Copy</button></div>
+        <div class="payment-item"><div><span class="payment-label">BRAC Bank Account</span><span class="payment-value" id="payment-brac"></span></div><button class="copy-btn" type="button" data-copy="payment-brac">Copy</button></div>
+        <div class="payment-item"><div><span class="payment-label">Binance Pay ID</span><span class="payment-value" id="payment-binance"></span></div><button class="copy-btn" type="button" data-copy="payment-binance">Copy</button></div>
+        <div class="payment-item"><div><span class="payment-label">USDT Wallet Address (BEP20)</span><span class="payment-value" id="payment-usdt"></span></div><button class="copy-btn" type="button" data-copy="payment-usdt">Copy</button></div>
+      </div>
+    </section>
     <section class="panel contact" aria-labelledby="contact-title">
       <h2 id="contact-title">Contact</h2>
       <p id="site-location">Bangladesh</p>
@@ -64,6 +76,13 @@
         setText('site-about', site.about);
         setText('site-location', site.location);
         if (typeof site.profile_image === 'string') document.getElementById('profile-image').src = site.profile_image.startsWith('/') ? site.profile_image.slice(1) : site.profile_image;
+        if (site.payments) {
+          const fields = {bkash:'bkash',nagad:'nagad',rocket:'rocket',brac:'brac_bank',binance:'binance_pay_id',usdt:'usdt_bep20'};
+          Object.entries(fields).forEach(([key, dataKey]) => {
+            const el = document.getElementById('payment-' + key);
+            if (el && typeof site.payments[dataKey] === 'string') el.textContent = site.payments[dataKey];
+          });
+        }
         ['facebook','whatsapp','instagram','tiktok','telegram','imo','x'].forEach((key) => {
           const link = document.getElementById('link-' + key);
           if (link && typeof site[key] === 'string') link.href = site[key];
@@ -72,6 +91,20 @@
         console.error('Site settings could not be loaded:', error);
       }
     })();
+    document.querySelectorAll('[data-copy]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        const value = document.getElementById(button.dataset.copy)?.textContent || '';
+        if (!value) return;
+        try {
+          await navigator.clipboard.writeText(value);
+          button.textContent = 'Copied!';
+          setTimeout(() => { button.textContent = 'Copy'; }, 1400);
+        } catch (error) {
+          button.textContent = 'Copy failed';
+          setTimeout(() => { button.textContent = 'Copy'; }, 1400);
+        }
+      });
+    });
   </script>
 </body>
 </html>
