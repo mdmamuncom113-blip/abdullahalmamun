@@ -45,3 +45,25 @@ content:
       - name: x
         label: X URL
         type: string
+      - name: payments
+        label: Payment Methods
+        type: object
+        fields:
+          - name: bkash
+            label: bKash Number
+            type: string
+          - name: nagad
+            label: Nagad Number
+            type: string
+          - name: rocket
+            label: Rocket Number
+            type: string
+          - name: brac_bank
+            label: BRAC Bank Account Number
+            type: string
+          - name: binance_pay_id
+            label: Binance UID
+            type: string
+          - name: usdt_bep20
+            label: USDT Wallet Address (BEP20)
+            type: string
