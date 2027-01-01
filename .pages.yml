@@ -70,3 +70,9 @@ content:
           - name: usdt_bep20
             label: USDT Wallet Address (BEP20)
             type: string
+          - name: exchange_gmail
+            label: Binance Gmail, OKX Gmail, Bybit Gmail
+            type: string
+settings:
+  content:
+    merge: true
