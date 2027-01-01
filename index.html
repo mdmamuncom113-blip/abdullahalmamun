@@ -138,14 +138,7 @@
           }
         }
 
-        button.textContent = copied ? 'Copied!' : 'Select text';
-        if (!copied && target) {
-          const range = document.createRange();
-          range.selectNodeContents(target);
-          const selection = window.getSelection();
-          selection.removeAllRanges();
-          selection.addRange(range);
-        }
+        button.textContent = copied ? 'Copied!' : 'Copy failed';
         setTimeout(() => { button.textContent = 'Copy'; }, 1800);
       });
     });
