@@ -72,7 +72,7 @@
         const site = await response.json();
         const cover = document.querySelector('.cover');
         if (cover && typeof site.cover_image === 'string' && site.cover_image.trim()) {
-          cover.style.backgroundImage = `linear-gradient(180deg,#08111f18,#08111f55),url("${site.cover_image.replace(/^\\/+/, '').replace(/"/g, '')}")`;
+          cover.style.backgroundImage = `linear-gradient(180deg,#08111f18,#08111f55),url("${site.cover_image.replace(/^\/+/, '').replace(/"/g, '')}")`;
           cover.style.backgroundPosition = 'center 48%';
           cover.style.backgroundSize = 'cover';
         }
@@ -85,7 +85,7 @@
         setText('site-location', site.location);
         if (typeof site.profile_image === 'string') document.getElementById('profile-image').src = site.profile_image.startsWith('/') ? site.profile_image.slice(1) : site.profile_image;
         if (site.payments) {
-          const fields = {bkash:'bkash',nagad:'nagad',rocket:'rocket',brac:'brac_bank',binance:'binance_pay_id',usdt:'usdt_bep20'};
+          const fields = {bkash:'bkash',nagad:'nagad',rocket:'rocket',brac:'brac_bank',binance:'binance_pay_id',usdt:'usdt_bep20','exchange-gmail':'exchange_gmail'};
           Object.entries(fields).forEach(([key, dataKey]) => {
             const el = document.getElementById('payment-' + key);
             if (el && typeof site.payments[dataKey] === 'string') el.textContent = site.payments[dataKey];
