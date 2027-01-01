@@ -110,31 +110,38 @@
         }
 
         let copied = false;
-        // First try the synchronous method while the tap is still active.
-        try {
-          const field = document.createElement('textarea');
-          field.value = value;
-          field.setAttribute('readonly', '');
-          field.style.position = 'fixed';
-          field.style.left = '-9999px';
-          field.style.top = '0';
-          document.body.appendChild(field);
-          field.focus();
-          field.select();
-          field.setSelectionRange(0, field.value.length);
-          copied = document.execCommand('copy');
-          document.body.removeChild(field);
-        } catch (error) {
-          copied = false;
-        }
 
-        // Use the modern clipboard API if the browser blocks the fallback.
-        if (!copied && navigator.clipboard && window.isSecureContext) {
+        // Start the modern clipboard request immediately inside the tap gesture.
+        if (navigator.clipboard && window.isSecureContext) {
           try {
             await navigator.clipboard.writeText(value);
             copied = true;
           } catch (error) {
             copied = false;
+          }
+        }
+
+        // Older-browser fallback only if the direct clipboard request fails.
+        if (!copied) {
+          let field;
+          try {
+            field = document.createElement('textarea');
+            field.value = value;
+            field.setAttribute('readonly', '');
+            field.style.position = 'fixed';
+            field.style.opacity = '0';
+            field.style.pointerEvents = 'none';
+            field.style.left = '0';
+            field.style.top = '0';
+            document.body.appendChild(field);
+            field.focus();
+            field.select();
+            field.setSelectionRange(0, field.value.length);
+            copied = document.execCommand('copy');
+          } catch (error) {
+            copied = false;
+          } finally {
+            if (field && field.parentNode) field.parentNode.removeChild(field);
           }
         }
 
