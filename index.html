@@ -99,8 +99,8 @@
         console.error('Site settings could not be loaded:', error);
       }
     })();
-    // Direct inline button handler: works even if event-listener setup fails.
-    window.copyPayment = async function (id, button) {
+    // Copy synchronously during the button click; use Clipboard API if needed.
+    window.copyPayment = function (id, button) {
       const target = document.getElementById(id);
       const value = target ? target.textContent.trim() : '';
       if (!value) {
@@ -109,40 +109,47 @@
         return;
       }
 
-      button.textContent = 'Copying...';
       let copied = false;
-
+      let field;
       try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(value);
-          copied = true;
-        }
+        field = document.createElement('textarea');
+        field.value = value;
+        field.setAttribute('readonly', '');
+        field.style.position = 'fixed';
+        field.style.left = '8px';
+        field.style.top = '8px';
+        field.style.width = '2px';
+        field.style.height = '2px';
+        field.style.opacity = '0.01';
+        document.body.appendChild(field);
+        field.focus();
+        field.select();
+        field.setSelectionRange(0, field.value.length);
+        copied = document.execCommand('copy');
       } catch (error) {
         copied = false;
+      } finally {
+        if (field && field.parentNode) field.parentNode.removeChild(field);
       }
 
-      if (!copied) {
-        let field;
-        try {
-          field = document.createElement('textarea');
-          field.value = value;
-          field.setAttribute('readonly', '');
-          field.style.position = 'fixed';
-          field.style.left = '-10000px';
-          field.style.top = '0';
-          document.body.appendChild(field);
-          field.focus();
-          field.select();
-          copied = document.execCommand('copy');
-        } catch (error) {
-          copied = false;
-        } finally {
-          if (field && field.parentNode) field.parentNode.removeChild(field);
-        }
+      if (copied) {
+        button.textContent = 'Copied!';
+        setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+        return;
       }
 
-      button.textContent = copied ? 'Copied!' : 'Copy failed';
-      setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(value).then(() => {
+          button.textContent = 'Copied!';
+          setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+        }).catch(() => {
+          button.textContent = 'Copy failed';
+          setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+        });
+      } else {
+        button.textContent = 'Copy failed';
+        setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+      }
     };
   </script>
 </body>
