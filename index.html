@@ -100,67 +100,17 @@
       }
     })();
     document.querySelectorAll('[data-copy]').forEach((button) => {
-      button.addEventListener('click', () => {
-        const target = document.getElementById(button.dataset.copy);
-        const value = target ? target.textContent.trim() : '';
-        if (!value) {
-          button.textContent = 'No data';
-          return;
-        }
-        const showStatus = (message) => {
-          button.textContent = message;
-          window.setTimeout(() => { button.textContent = 'Copy'; }, 1800);
-        };
-
-        // First try the legacy copy command synchronously inside the tap event.
-        const field = document.createElement('textarea');
-        field.value = value;
-        field.setAttribute('readonly', '');
-        field.style.position = 'fixed';
-        field.style.top = '0';
-        field.style.left = '-10000px';
-        field.style.opacity = '0';
-        document.body.appendChild(field);
-        field.focus();
-        field.select();
-        field.setSelectionRange(0, field.value.length);
-        let copied = false;
+      button.addEventListener('click', async () => {
+        const value = document.getElementById(button.dataset.copy)?.textContent || '';
+        if (!value) return;
         try {
-          copied = document.execCommand('copy');
+          await navigator.clipboard.writeText(value);
+          button.textContent = 'Copied!';
+          setTimeout(() => { button.textContent = 'Copy'; }, 1400);
         } catch (error) {
-          copied = false;
+          button.textContent = 'Copy failed';
+          setTimeout(() => { button.textContent = 'Copy'; }, 1400);
         }
-        document.body.removeChild(field);
-
-        if (copied) {
-          showStatus('Copied!');
-          return;
-        }
-
-        // Clipboard API fallback; if blocked, select the visible value for manual copy.
-        if (navigator.clipboard && window.isSecureContext) {
-          navigator.clipboard.writeText(value).then(() => {
-            showStatus('Copied!');
-          }).catch(() => {
-            showStatus('Select text');
-            target.setAttribute('tabindex', '-1');
-            target.focus();
-            const range = document.createRange();
-            range.selectNodeContents(target);
-            const selection = window.getSelection();
-            selection.removeAllRanges();
-            selection.addRange(range);
-          });
-          return;
-        }
-        showStatus('Select text');
-        target.setAttribute('tabindex', '-1');
-        target.focus();
-        const range = document.createRange();
-        range.selectNodeContents(target);
-        const selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
       });
     });
   </script>
