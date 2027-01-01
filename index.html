@@ -103,13 +103,31 @@
       button.addEventListener('click', async () => {
         const value = document.getElementById(button.dataset.copy)?.textContent || '';
         if (!value) return;
+        const showCopyStatus = (message) => {
+          button.textContent = message;
+          setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+        };
         try {
-          await navigator.clipboard.writeText(value);
-          button.textContent = 'Copied!';
-          setTimeout(() => { button.textContent = 'Copy'; }, 1400);
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(value);
+            showCopyStatus('Copied!');
+            return;
+          }
+          throw new Error('Clipboard API unavailable');
         } catch (error) {
-          button.textContent = 'Copy failed';
-          setTimeout(() => { button.textContent = 'Copy'; }, 1400);
+          const field = document.createElement('textarea');
+          field.value = value;
+          field.setAttribute('readonly', '');
+          field.style.position = 'fixed';
+          field.style.opacity = '0';
+          field.style.left = '-9999px';
+          document.body.appendChild(field);
+          field.select();
+          field.setSelectionRange(0, field.value.length);
+          let copied = false;
+          try { copied = document.execCommand('copy'); } catch (copyError) {}
+          document.body.removeChild(field);
+          showCopyStatus(copied ? 'Copied!' : 'Select & copy');
         }
       });
     });
