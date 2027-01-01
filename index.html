@@ -49,13 +49,13 @@
     <section class="panel" aria-labelledby="payment-title">
       <h2 id="payment-title">Payment Methods</h2>
       <div class="payment-list" aria-label="Public payment details">
-        <div class="payment-item"><div><span class="payment-label">bKash</span><span class="payment-value" id="payment-bkash">01925206036</span></div><button class="copy-btn" type="button" data-copy="payment-bkash">Copy</button></div>
-        <div class="payment-item"><div><span class="payment-label">Nagad</span><span class="payment-value" id="payment-nagad">01925206036</span></div><button class="copy-btn" type="button" data-copy="payment-nagad">Copy</button></div>
-        <div class="payment-item"><div><span class="payment-label">Rocket</span><span class="payment-value" id="payment-rocket">01925206036</span></div><button class="copy-btn" type="button" data-copy="payment-rocket">Copy</button></div>
-        <div class="payment-item"><div><span class="payment-label">BRAC Bank Account</span><span class="payment-value" id="payment-brac">1071871370002</span></div><button class="copy-btn" type="button" data-copy="payment-brac">Copy</button></div>
-        <div class="payment-item"><div><span class="payment-label">Binance UID</span><span class="payment-value" id="payment-binance">1274572977</span></div><button class="copy-btn" type="button" data-copy="payment-binance">Copy</button></div>
-        <div class="payment-item"><div><span class="payment-label">USDT Wallet Address (BEP20)</span><span class="payment-value" id="payment-usdt">0x7528b31d363b42e39828f57b636ff19c7136321f</span></div><button class="copy-btn" type="button" data-copy="payment-usdt">Copy</button></div>
-        <div class="payment-item"><div><span class="payment-label">Binance Gmail, OKX Gmail, Bybit Gmail</span><span class="payment-value" id="payment-exchange-gmail">mamuncrypto113@gmail.com</span></div><button class="copy-btn" type="button" data-copy="payment-exchange-gmail">Copy</button></div>
+        <div class="payment-item"><div><span class="payment-label">bKash</span><span class="payment-value" id="payment-bkash">01925206036</span></div><button class="copy-btn" type="button" data-copy="payment-bkash" onclick="copyPayment('payment-bkash', this)">Copy</button></div>
+        <div class="payment-item"><div><span class="payment-label">Nagad</span><span class="payment-value" id="payment-nagad">01925206036</span></div><button class="copy-btn" type="button" data-copy="payment-nagad" onclick="copyPayment('payment-nagad', this)">Copy</button></div>
+        <div class="payment-item"><div><span class="payment-label">Rocket</span><span class="payment-value" id="payment-rocket">01925206036</span></div><button class="copy-btn" type="button" data-copy="payment-rocket" onclick="copyPayment('payment-rocket', this)">Copy</button></div>
+        <div class="payment-item"><div><span class="payment-label">BRAC Bank Account</span><span class="payment-value" id="payment-brac">1071871370002</span></div><button class="copy-btn" type="button" data-copy="payment-brac" onclick="copyPayment('payment-brac', this)">Copy</button></div>
+        <div class="payment-item"><div><span class="payment-label">Binance UID</span><span class="payment-value" id="payment-binance">1274572977</span></div><button class="copy-btn" type="button" data-copy="payment-binance" onclick="copyPayment('payment-binance', this)">Copy</button></div>
+        <div class="payment-item"><div><span class="payment-label">USDT Wallet Address (BEP20)</span><span class="payment-value" id="payment-usdt">0x7528b31d363b42e39828f57b636ff19c7136321f</span></div><button class="copy-btn" type="button" data-copy="payment-usdt" onclick="copyPayment('payment-usdt', this)">Copy</button></div>
+        <div class="payment-item"><div><span class="payment-label">Binance Gmail, OKX Gmail, Bybit Gmail</span><span class="payment-value" id="payment-exchange-gmail">mamuncrypto113@gmail.com</span></div><button class="copy-btn" type="button" data-copy="payment-exchange-gmail" onclick="copyPayment('payment-exchange-gmail', this)">Copy</button></div>
       </div>
     </section>
     <section class="panel contact" aria-labelledby="contact-title">
@@ -99,56 +99,51 @@
         console.error('Site settings could not be loaded:', error);
       }
     })();
-    document.querySelectorAll('[data-copy]').forEach((button) => {
-      button.addEventListener('click', async () => {
-        const target = document.getElementById(button.dataset.copy);
-        const value = target ? target.textContent.trim() : '';
-        if (!value) {
-          button.textContent = 'No data';
-          setTimeout(() => { button.textContent = 'Copy'; }, 1600);
-          return;
-        }
-
-        let copied = false;
-
-        // Start the modern clipboard request immediately inside the tap gesture.
-        if (navigator.clipboard && window.isSecureContext) {
-          try {
-            await navigator.clipboard.writeText(value);
-            copied = true;
-          } catch (error) {
-            copied = false;
-          }
-        }
-
-        // Older-browser fallback only if the direct clipboard request fails.
-        if (!copied) {
-          let field;
-          try {
-            field = document.createElement('textarea');
-            field.value = value;
-            field.setAttribute('readonly', '');
-            field.style.position = 'fixed';
-            field.style.opacity = '0';
-            field.style.pointerEvents = 'none';
-            field.style.left = '0';
-            field.style.top = '0';
-            document.body.appendChild(field);
-            field.focus();
-            field.select();
-            field.setSelectionRange(0, field.value.length);
-            copied = document.execCommand('copy');
-          } catch (error) {
-            copied = false;
-          } finally {
-            if (field && field.parentNode) field.parentNode.removeChild(field);
-          }
-        }
-
-        button.textContent = copied ? 'Copied!' : 'Copy failed';
+    // Direct inline button handler: works even if event-listener setup fails.
+    window.copyPayment = async function (id, button) {
+      const target = document.getElementById(id);
+      const value = target ? target.textContent.trim() : '';
+      if (!value) {
+        button.textContent = 'No data';
         setTimeout(() => { button.textContent = 'Copy'; }, 1800);
-      });
-    });
+        return;
+      }
+
+      button.textContent = 'Copying...';
+      let copied = false;
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+          copied = true;
+        }
+      } catch (error) {
+        copied = false;
+      }
+
+      if (!copied) {
+        let field;
+        try {
+          field = document.createElement('textarea');
+          field.value = value;
+          field.setAttribute('readonly', '');
+          field.style.position = 'fixed';
+          field.style.left = '-10000px';
+          field.style.top = '0';
+          document.body.appendChild(field);
+          field.focus();
+          field.select();
+          copied = document.execCommand('copy');
+        } catch (error) {
+          copied = false;
+        } finally {
+          if (field && field.parentNode) field.parentNode.removeChild(field);
+        }
+      }
+
+      button.textContent = copied ? 'Copied!' : 'Copy failed';
+      setTimeout(() => { button.textContent = 'Copy'; }, 2000);
+    };
   </script>
 </body>
 </html>
